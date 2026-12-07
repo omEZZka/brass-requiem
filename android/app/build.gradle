@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+def ksFile = rootProject.file('keystore.jks')
+def ksPass = System.getenv('KEYSTORE_PASSWORD') ?: ''
+def useReleaseKey = ksFile.exists() && (ksPass as boolean)
+
+android {
+    namespace 'com.brass.requiem'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.brass.requiem"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    signingConfigs {
+        release {
+            if (ksFile.exists() && ksPass) {
+                storeFile ksFile
+                storeType 'PKCS12'
+                storePassword ksPass
+                keyAlias 'brass'
+                keyPassword ksPass
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (useReleaseKey) {
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig signingConfigs.debug
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+}
