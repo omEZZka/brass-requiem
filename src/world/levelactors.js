@@ -18,6 +18,7 @@ export function addNPC(o) {
   this.root.add(g);
   const n = { id: o.id, g, name: o.name || '', talk: o.talk, talking: false };
   this.npcs.push(n);
+  if (o.noTalk) return n;
   this.interactables.push({
     pos: new THREE.Vector3(o.x, (o.y || 0) + 1.4, o.z),
     r: 2.7,

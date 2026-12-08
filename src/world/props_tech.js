@@ -214,7 +214,12 @@ export const PROPS_TECH = {
       else if (ax === 'x') mm.rotation.x = t * sp;
       else mm.rotation.z = t * sp;
     });
-    if (o.collide) b.col(-r, -r, -r, r, r, r, 'metal');
+    if (o.collide) {
+      const t = (o.thick ?? 0.12) / 2;
+      if (ax === 'y') b.col(-r, -t, -r, r, t, r, 'metal');
+      else if (ax === 'x') b.col(-t, -r, -r, t, r, r, 'metal');
+      else b.col(-r, -r, -t, r, r, t, 'metal');
+    }
     const grp = b.done();
     grp.add(m);
     return grp;
