@@ -5,7 +5,7 @@ export default {
   id: 'ch1_rust',
   name: 'Ржавый ярус',
   chapter: 'ch1',
-  env: { preset: 'overcast_industrial', fogDensity: 0.016 },
+  env: { preset: 'overcast_industrial', fogDensity: 0.016, sunIntensity: 0.45, ambient: 0.45, exposure: 0.95 },
   music: 'explore',
   ambience: ['amb_steam', 'amb_machinery'],
   build(L) {

@@ -5,7 +5,7 @@ export default {
   id: 'ch2_copper',
   name: 'Медный пояс',
   chapter: 'ch2',
-  env: { preset: 'overcast_industrial', fogDensity: 0.014 },
+  env: { preset: 'overcast_industrial', fogDensity: 0.014, sunIntensity: 0.45, ambient: 0.45, exposure: 0.95 },
   music: 'explore',
   ambience: ['amb_market', 'amb_machinery'],
   build(L) {

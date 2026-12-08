@@ -5,7 +5,7 @@ export default {
   id: 'ch4_zenith',
   name: 'Зенит',
   chapter: 'ch4',
-  env: { preset: 'golden', fogDensity: 0.01 },
+  env: { preset: 'golden', fogDensity: 0.01, sunIntensity: 0.35, ambient: 0.4, exposure: 0.95 },
   music: 'tension',
   ambience: ['amb_tower', 'amb_machinery'],
   build(L) {
@@ -29,6 +29,8 @@ export default {
     L.prop('crate_stack', { x: -2, y: 0, z: 2, n: 2 });
     L.prop('locker', { x: 2.5, y: 0, z: -1, rotY: -Math.PI / 2 });
     L.prop('lamp_wall', { x: -2.97, y: 2.3, z: 0, rotY: Math.PI / 2 });
+    L.prop('lamp_hanging', { x: 0, y: 4, z: 0.5, intensity: 70, distance: 12 });
+    L.prop('lamp_aether', { x: -1.6, y: 0, z: -1.6 });
     L.prop('gear_big', { x: -14.4, y: 5.5, z: -18, r: 3.4, rotY: Math.PI / 2, speed: 0.12 });
     L.prop('gear_big', { x: 14.4, y: 6, z: -12, r: 4, rotY: -Math.PI / 2, speed: -0.1 });
     L.prop('gear_big', { x: 0, y: 6.5, z: -32.7, r: 3.6, rotY: 0, speed: 0.14 });

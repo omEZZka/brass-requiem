@@ -5,7 +5,7 @@ export default {
   id: 'ch3_gardens',
   name: 'Эфирные сады',
   chapter: 'ch3',
-  env: { preset: 'night_garden', fogDensity: 0.012 },
+  env: { preset: 'night_garden', fogDensity: 0.012, sunIntensity: 0.5, ambient: 0.5, exposure: 1.0 },
   music: 'calm',
   ambience: ['amb_garden', 'amb_wind'],
   build(L) {

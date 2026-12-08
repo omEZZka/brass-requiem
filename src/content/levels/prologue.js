@@ -5,7 +5,7 @@ export default {
   id: 'prologue',
   name: 'Мастерская',
   chapter: 'prologue',
-  env: { preset: 'sunset_amber', fogDensity: 0.014 },
+  env: { preset: 'sunset_amber', fogDensity: 0.014, sunIntensity: 0.5, ambient: 0.4, exposure: 0.95 },
   music: 'explore',
   ambience: ['amb_steam', 'amb_drip'],
   build(L) {

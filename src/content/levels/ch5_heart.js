@@ -4,7 +4,7 @@ export default {
   id: 'ch5_heart',
   name: 'Сердце',
   chapter: 'ch5',
-  env: { preset: 'interior_cold', fogDensity: 0.012 },
+  env: { preset: 'interior_cold', fogDensity: 0.012, sunIntensity: 0.1, ambient: 0.4, exposure: 0.95 },
   music: 'sorrow',
   ambience: ['amb_heart', 'amb_tower'],
   build(L) {

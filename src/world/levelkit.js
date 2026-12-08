@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import * as geom from '../gfx/geom.js';
 
+const LIGHT_K = 0.3;
 const V = new THREE.Vector3();
 const M = new THREE.Matrix4();
 const Q = new THREE.Quaternion();
@@ -431,7 +432,7 @@ export class LevelKit {
     const lights = [];
     for (const l of ud.lights || []) {
       V.set(l.pos[0], l.pos[1], l.pos[2]).applyMatrix4(group.matrixWorld);
-      const h = this.lights.add({ x: V.x, y: V.y, z: V.z, color: l.color ?? 0xffc878, intensity: l.intensity ?? 30, distance: l.distance ?? 10, flicker: l.flicker ?? 0, enabled: true });
+      const h = this.lights.add({ x: V.x, y: V.y, z: V.z, color: l.color ?? 0xffc878, intensity: (l.intensity ?? 30) * LIGHT_K, distance: l.distance ?? 10, flicker: l.flicker ?? 0, enabled: true });
       this.lightHandles.push(h);
       lights.push(h);
     }
@@ -453,7 +454,7 @@ export class LevelKit {
   }
 
   addLight(desc) {
-    const h = this.lights.add(desc);
+    const h = this.lights.add({ ...desc, intensity: (desc.intensity ?? 30) * LIGHT_K });
     this.lightHandles.push(h);
     return h;
   }
