@@ -391,5 +391,10 @@ export function installMockDOM() {
   define('requestPointerLock', win.requestPointerLock);
   define('exitPointerLock', win.exitPointerLock);
   define('alert', win.alert);
+  define('addEventListener', win.addEventListener);
+  define('removeEventListener', win.removeEventListener);
+  define('dispatchEvent', win.dispatchEvent);
+  define('CustomEvent', win.CustomEvent);
+  define('Event', win.Event);
   return g;
 }

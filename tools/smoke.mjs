@@ -1,7 +1,10 @@
 
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { register } from 'node:module';
 import { installMockDOM } from './mockdom.mjs';
+
+register('./cssloader.mjs', import.meta.url);
 
 installMockDOM();
 

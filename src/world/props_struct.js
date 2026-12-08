@@ -33,7 +33,7 @@ function buildMeshes(P, parts, parent, dynamic) {
 }
 
 function asm(P) {
-  const group = new T3(P).Group();
+  const group = new (T3(P).Group)();
   const parts = new Map();
   const api = {
     group,
@@ -52,7 +52,7 @@ function asm(P) {
 }
 
 function dyn(P, pos, rot) {
-  const group = new T3(P).Group();
+  const group = new (T3(P).Group)();
   group.userData.dynamic = true;
   if (pos) group.position.set(pos[0], pos[1], pos[2]);
   if (rot) group.rotation.set(rot[0], rot[1], rot[2]);

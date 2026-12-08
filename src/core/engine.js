@@ -33,21 +33,37 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const _v = new THREE.Vector3();
 const _fwd = new THREE.Vector3();
 
+function nullRenderer(canvas) {
+  const size = new THREE.Vector2(1280, 720);
+  const info = { render: { calls: 0, triangles: 0 }, programs: [], memory: { geometries: 0, textures: 0 }, autoReset: false, reset() {} };
+  return {
+    domElement: canvas, info, shadowMap: { enabled: false }, toneMapping: 0, toneMappingExposure: 1, outputColorSpace: '',
+    setPixelRatio() {}, getPixelRatio: () => 1, setSize(w, h) { size.set(w, h); }, getSize: (t) => (t ? t.copy(size) : size),
+    render() {}, dispose() {}, extensions: { has: () => false, get: () => null }, capabilities: { isWebGL2: true, maxTextureSize: 4096, getMaxAnisotropy: () => 1 },
+    getContext: () => null, setRenderTarget() {}, getRenderTarget: () => null, clear() {}, compile() {}, setClearColor() {}, getClearAlpha: () => 1,
+    getActiveCubeFace: () => 0, getActiveMipmapLevel: () => 0, readRenderTargetPixels() {}, getDrawingBufferSize: (t) => (t ? t.copy(size) : size.clone()),
+    getViewport: (t) => (t ? t.set(0, 0, size.x, size.y) : new THREE.Vector4(0, 0, size.x, size.y)), setViewport() {},
+    getScissor: (t) => (t ? t.set(0, 0, size.x, size.y) : new THREE.Vector4()), setScissor() {}, setScissorTest() {},
+    initTexture() {}, initRenderTarget() {}, resetState() {}, forceContextLoss() {}, copyFramebufferToTexture() {}, getContextAttributes: () => ({}),
+    compileAsync: () => Promise.resolve(), properties: { get: () => ({}) }, state: { reset() {}, buffers: { depth: { setTest() {}, setMask() {} }, color: { setClear() {} }, stencil: { setTest() {} } } },
+    xr: { isPresenting: false }, autoClear: true, sortObjects: true, localClippingEnabled: false, clearDepth() {}, clearColor() {}, clearStencil() {},
+    setOpaqueSort() {}, setTransparentSort() {}, setAnimationLoop() {}, renderAsync: () => Promise.resolve(), getClearColor: (t) => (t || new THREE.Color()),
+  };
+}
+
 export class Game {
-  constructor(canvas) {
+  constructor(canvas, opts = {}) {
     this.canvas = canvas;
+    this.headless = !!opts.headless;
+    G.game = this;
     this.params = new URLSearchParams(globalThis.location ? globalThis.location.search : '');
     G.debug = this.params.has('debug');
     G.god = this.params.has('god');
     G.settings = new Settings();
     G.save = new SaveSystem();
-    G.renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: false,
-      alpha: false,
-      stencil: false,
-      powerPreference: 'high-performance',
-    });
+    G.renderer = this.headless
+      ? nullRenderer(canvas)
+      : new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, powerPreference: 'high-performance' });
     G.renderer.outputColorSpace = THREE.SRGBColorSpace;
     G.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     G.renderer.toneMappingExposure = 1.0;
@@ -134,7 +150,7 @@ export class Game {
       this.toMenu();
     }
     this.last = performance.now();
-    requestAnimationFrame(this.loop);
+    if (!this.headless) requestAnimationFrame(this.loop);
   }
 
   bind() {
@@ -151,6 +167,7 @@ export class Game {
     ui.on('dialogue:choose', (i) => G.story.dialogueChoose(i));
     ui.on('note:closed', () => G.story.noteClosed());
     ui.on('keypad', (v) => G.level.keypadResult(v));
+    ui.on('upgrade:buy', (id) => G.story.buyUpgrade(id));
     bus.on(EV.SETTINGS_CHANGED, () => this.applySettings());
     bus.on(EV.PLAYER_DEAD, () => this.onDead());
     bus.on(EV.PLAYER_DAMAGE, (e) => this.onPlayerDamage(e));
@@ -270,9 +287,12 @@ export class Game {
       await G.level.load(def, {
         onProgress: (f, t) => G.ui.loading(f, t || 'Сборка уровня'),
       });
-      G.sky.bakeEnvironment();
+      if (!this.headless) G.sky.bakeEnvironment();
       const nav = new NavGrid(G.physics, G.level.bounds, 0.75);
+      const dcols = [...G.level.doors.values()].map((d) => [d.col, d.col.enabled]);
+      for (const [c] of dcols) c.enabled = false;
       nav.build();
+      for (const [c, en] of dcols) c.enabled = en;
       G.enemies.setNav(nav);
       G.level.nav = nav;
       const sp = opts.spawn || G.level.spawnPoint;
@@ -344,11 +364,11 @@ export class Game {
     this.setState('playing');
   }
 
-  openJournal() {
+  openJournal(tab = 'objectives') {
     if (G.state !== 'playing' && G.state !== 'paused') return;
     this.setState('paused');
     if (G.ui.hidePause) G.ui.hidePause();
-    G.ui.showJournal('objectives');
+    G.ui.showJournal(tab);
   }
 
   toMenu() {
@@ -363,7 +383,7 @@ export class Game {
     if (G.ui.showMenu) G.ui.showMenu();
     if (G.sky) {
       G.sky.setEnvironment({ preset: 'sunset_amber', fogDensity: 0.006, skyline: true, clouds: 0.7 });
-      G.sky.bakeEnvironment();
+      if (!this.headless) G.sky.bakeEnvironment();
     }
     if (G.music) G.music.setMood('menu');
     if (globalThis.__game) globalThis.__game.ready = true;

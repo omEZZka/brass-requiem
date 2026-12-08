@@ -62,7 +62,7 @@ export class Story {
     if (!v) return;
     const unl = this.data.CODEX_UNLOCK && this.data.CODEX_UNLOCK[n];
     if (unl) for (const c of unl) this.unlockCodex(c);
-    for (const q of this.data.QUESTS || []) {
+    for (const q of Array.isArray(this.data.QUESTS) ? this.data.QUESTS : []) {
       if (q.finalFlag === n && !this.flags['rw_' + q.id]) {
         this.flags['rw_' + q.id] = true;
         for (const [it, k] of q.reward || []) this.give(it, k ?? 1);
@@ -318,7 +318,7 @@ export class Story {
   }
 
   getQuests() {
-    return (this.data.QUESTS || []).map((q) => {
+    return (Array.isArray(this.data.QUESTS) ? this.data.QUESTS : []).map((q) => {
       const steps = (q.steps || []).map((s) => ({ text: s.text, done: !!this.flags[s.flag] }));
       return { id: q.id, title: q.title, desc: q.desc, steps, done: !!this.flags[q.finalFlag], started: steps.some((s) => s.done) || !!this.flags[q.finalFlag] };
     });

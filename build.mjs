@@ -22,6 +22,7 @@ await build({
   sourcemap: dev ? 'inline' : false,
   outfile: path.join(out, 'game.js'),
   loader: { '.glsl': 'text' },
+  external: ['fonts/*'],
   define: {
     __DEV__: dev ? 'true' : 'false',
     __BUILD__: JSON.stringify(new Date().toISOString()),
