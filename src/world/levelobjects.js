@@ -263,6 +263,11 @@ export function addLift(o) {
     prompt: () => o.label || 'Подняться',
     use: () => {
       if (G.player.blockInput) return;
+      if (o.key && !G.story.has(o.key)) {
+        if (G.audio) G.audio.play('door_locked');
+        if (G.ui && G.ui.toast) G.ui.toast(o.lockedText || 'Нужен ключ', 'key');
+        return;
+      }
       G.player.blockInput = true;
       if (G.audio) G.audio.play('lift_start');
       if (G.ui && G.ui.fade) G.ui.fade(1, 0.5);
@@ -280,6 +285,19 @@ export function addLift(o) {
           if (o.onUse) o.onUse(this.L);
         },
       });
+    },
+  });
+}
+
+export function addUse(o) {
+  this.interactables.push({
+    pos: new THREE.Vector3(o.x, o.y ?? 1, o.z),
+    r: o.r ?? 2.3,
+    prompt: () => (typeof o.prompt === 'function' ? o.prompt() : o.prompt || null),
+    use: () => {
+      if (o.enabled && !o.enabled()) return;
+      if (o.sound && G.audio) G.audio.play(o.sound, { pos: _p.set(o.x, o.y ?? 1, o.z) });
+      o.onUse(this.L);
     },
   });
 }

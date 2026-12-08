@@ -22,6 +22,7 @@ export class Level {
     this.cutscenes = new Map();
     this.groups = {};
     this.markersList = [];
+    this.flagWatchers = [];
     this.pois = {};
     this.emitters = [];
     this.animators = [];
@@ -147,6 +148,8 @@ export class Level {
       },
       wake: (group) => G.enemies.alertGroup(group, G.player.pos),
       music: (m) => G.music && G.music.setMood(m),
+      use: (o) => self.addUse(o),
+      onFlag: (f, fn) => self.flagWatchers.push({ f, fn, done: false }),
     };
   }
 
@@ -160,6 +163,12 @@ export class Level {
       if (tm.t <= 0) {
         this.timers.splice(i, 1);
         tm.fn();
+      }
+    }
+    for (const w of this.flagWatchers) {
+      if (!w.done && G.story.flag(w.f)) {
+        w.done = true;
+        w.fn(this.L);
       }
     }
     this.updateTriggers();
