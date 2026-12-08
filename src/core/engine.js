@@ -60,6 +60,8 @@ export class Game {
     G.debug = this.params.has('debug');
     G.god = this.params.has('god');
     G.settings = new Settings();
+    const touch = ('ontouchstart' in globalThis) || (globalThis.navigator && globalThis.navigator.maxTouchPoints > 0);
+    if (G.settings.fresh && touch && !this.params.has('quality')) G.settings.applyQuality('medium');
     G.save = new SaveSystem();
     G.renderer = this.headless
       ? nullRenderer(canvas)

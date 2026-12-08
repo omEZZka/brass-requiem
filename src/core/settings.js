@@ -34,13 +34,17 @@ const KEY = 'brass.settings.v1';
 export class Settings {
   constructor() {
     this.values = { ...SETTING_DEFAULTS };
+    this.fresh = false;
     this.load();
   }
 
   load() {
     try {
       const raw = globalThis.localStorage ? globalThis.localStorage.getItem(KEY) : null;
-      if (!raw) return;
+      if (!raw) {
+        this.fresh = true;
+        return;
+      }
       const obj = JSON.parse(raw);
       for (const k of Object.keys(SETTING_DEFAULTS)) {
         if (obj[k] !== undefined && typeof obj[k] === typeof SETTING_DEFAULTS[k]) this.values[k] = obj[k];
