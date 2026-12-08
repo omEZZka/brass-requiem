@@ -28,7 +28,7 @@ const quiet = flag('quiet');
 const dir = path.resolve(opt('dir', path.join(root, 'www')));
 
 async function loadPlaywright() {
-  const candidates = ['playwright-core', '/tmp/opencode/pw/node_modules/playwright-core/index.mjs'];
+  const candidates = ['playwright-core', '/root/tools/pw/node_modules/playwright-core/index.mjs', '/tmp/opencode/pw/node_modules/playwright-core/index.mjs'];
   for (const c of candidates) {
     try {
       return await import(c.startsWith('/') ? pathToFileURL(c).href : c);
@@ -216,16 +216,23 @@ function analyze(img) {
 const srv = await startServer();
 const port = srv.address().port;
 const { chromium } = await loadPlaywright();
-const browser = await chromium.launch({
-
-  args: [
-    '--no-sandbox',
-    '--use-gl=angle',
-    '--use-angle=gl-egl',
-    '--ignore-gpu-blocklist',
-    '--autoplay-policy=no-user-gesture-required',
-  ],
-});
+const launchArgs = ['--no-sandbox', '--use-gl=angle', '--use-angle=gl-egl', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'];
+const launchTries = [
+  {},
+  { channel: 'chromium' },
+  { executablePath: process.env.CHROME_BIN || '/root/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux-arm64/chrome-headless-shell' },
+];
+let browser = null;
+let lastErr = null;
+for (const t of launchTries) {
+  try {
+    browser = await chromium.launch({ args: launchArgs, ...t });
+    break;
+  } catch (e) {
+    lastErr = e;
+  }
+}
+if (!browser) throw lastErr;
 const logs = [];
 let exitCode = 0;
 try {

@@ -3,8 +3,9 @@ import * as geom from '../gfx/geom.js';
 import { RNG } from '../core/mathutil.js';
 import { PROPS_STRUCT } from './props_struct.js';
 import { PROPS_TECH } from './props_tech.js';
+import { PROPS_INTERACT } from './props_interact.js';
 
-export const PROPS = { ...PROPS_STRUCT, ...PROPS_TECH };
+export const PROPS = { ...PROPS_STRUCT, ...PROPS_TECH, ...PROPS_INTERACT };
 
 export class PropRegistry {
   constructor(mats) {
