@@ -40,21 +40,22 @@ export function builder(P) {
       return api;
     },
     mesh(mat, geo, dynamic = true) {
-      const m = P.mats.get(mat);
+      const m = typeof mat === 'string' ? P.mats.get(mat) : mat;
       const mesh = new THREE.Mesh(geo, m);
       mesh.userData.dynamic = dynamic;
-      mesh.castShadow = !mat.startsWith('glow') && mat !== 'glass';
+      mesh.castShadow = !(typeof mat === 'string' ? mat.startsWith('glow') || mat === 'glass' : m.transparent || m.emissiveIntensity > 1);
       return mesh;
     },
     done() {
       const group = new THREE.Group();
       for (const [mat, list] of parts) {
         if (!list.length) continue;
-        const m = P.mats.get(mat);
+        const isStr = typeof mat === 'string';
+        const m = isStr ? P.mats.get(mat) : mat;
         const geo = g.merge(list);
-        g.boxUV(geo, (m.userData && m.userData.tile) || 1);
+        if (isStr) g.boxUV(geo, (m.userData && m.userData.tile) || 1);
         const mesh = new THREE.Mesh(geo, m);
-        mesh.castShadow = !mat.startsWith('glow') && mat !== 'glass';
+        mesh.castShadow = !(isStr ? mat.startsWith('glow') || mat === 'glass' : m.transparent || m.emissiveIntensity > 1);
         mesh.receiveShadow = true;
         group.add(mesh);
       }

@@ -256,6 +256,7 @@ export function addWorkbench(o) {
 }
 
 export function addLift(o) {
+  if (o.to) this.teleports.push({ x: o.to.x, y: o.to.y, z: o.to.z });
   this.addModel('lift_platform', { w: o.w || 2, d: o.d || 2 }, o.x, o.y || 0, o.z, 0);
   this.interactables.push({
     pos: new THREE.Vector3(o.x, (o.y || 0) + 1.0, o.z),

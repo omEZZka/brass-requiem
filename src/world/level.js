@@ -22,6 +22,7 @@ export class Level {
     this.cutscenes = new Map();
     this.groups = {};
     this.markersList = [];
+    this.teleports = [];
     this.flagWatchers = [];
     this.pois = {};
     this.emitters = [];
