@@ -1,4 +1,4 @@
-// Временная проверка пайплайна: простая WebGL-сцена.
+
 import * as THREE from 'three';
 
 const canvas = document.getElementById('game');

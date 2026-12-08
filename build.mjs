@@ -1,4 +1,4 @@
-// Сборка веб-бандла: src/main.js -> www/game.js (+ www/game.css, www/index.html, www/fonts/*)
+
 import { build } from 'esbuild';
 import { cp, mkdir, rm, readdir, copyFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
