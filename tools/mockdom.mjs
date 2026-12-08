@@ -139,7 +139,11 @@ function makeElement(tag) {
     el.childNodes = el.childNodes.filter((x) => x !== c);
     return c;
   };
-  el.remove = () => {};
+  el.remove = () => {
+    if (el.parentNode && el.parentNode.removeChild) el.parentNode.removeChild(el);
+  };
+  Object.defineProperty(el, 'firstChild', { get: () => el.children[0] });
+  Object.defineProperty(el, 'lastChild', { get: () => el.children[el.children.length - 1] });
   el.replaceChildren = () => {};
   el.setAttribute = (k, v) => {
     el.attributes[k] = v;
